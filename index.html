@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FocusFlow</title>
+</head>
+<body>
+    <h1>FocusFlow - Smart Productivity App</h1>
+
+    <input type="text" id="taskInput" placeholder="Enter Task">
+    <button onclick="addTask()">Add Task</button>
+
+    <ul id="taskList"></ul>
+
+    <script>
+        function addTask() {
+            const task = document.getElementById("taskInput").value;
+
+            fetch("http://127.0.0.1:5000/add_task", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title: task })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert("Task Added!");
+                loadTasks();
+            });
+        }
+
+        function loadTasks() {
+            fetch("http://127.0.0.1:5000/get_tasks")
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById("taskList");
+                list.innerHTML = "";
+                data.forEach(task => {
+                    const li = document.createElement("li");
+                    li.innerText = task.title + (task.completed ? " ✅" : "");
+                    list.appendChild(li);
+                });
+            });
+        }
+
+        loadTasks();
+    </script>
+</body>
+</html>
